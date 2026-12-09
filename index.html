@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huerta Esther Vásquez</title>
+<style>
+:root{--v:#2e7d32;--c:#e8f5e9;--nav:60px}
+*{box-sizing:border-box}html,body{overflow-x:hidden}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f3f8ef;color:#1b1b1b;font-size:19px}
+header{background:#fff;padding:8px 12px 6px;text-align:center;border-bottom:4px solid var(--v)}
+header img{display:block;margin:0 auto 4px;height:56px;max-width:90%}
+header h1{margin:0;font-size:18px;color:var(--v)}
+header p{margin:3px 0 0;font-size:15px;font-weight:700;color:#2e6b2f;text-transform:capitalize}
+main{max-width:520px;margin:auto;padding:12px 12px calc(var(--nav) + 300px)}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 5px #0002}
+h2{margin:0 0 8px;font-size:19px}
+input,select,textarea{width:100%;padding:13px;font-size:19px;font-family:inherit;border:2px solid #aaa;border-radius:12px;margin-bottom:8px;background:#fff}
+textarea{min-height:90px}
+small{display:block;font-weight:400;color:#666;font-size:14px}
+.clima{font-weight:600}.verde{background:#e8f5e9}.amarillo{background:#fff8d6}.naranja{background:#ffe0b2}.rojo{background:#ffcdd2}.x{background:#eee}
+.clima small{font-size:15px;margin-top:6px}
+.stats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 10px;font-size:16px;font-weight:700}
+.stats span{background:#fff;border-radius:20px;padding:6px 12px;box-shadow:0 1px 3px #0002}
+.chips{display:flex;gap:8px;margin-bottom:8px}
+.chip{flex:1;padding:10px 4px;border-radius:12px;border:3px solid #bbb;background:#fff;font-size:17px;font-weight:700;text-align:center}
+.chip.sel{border-color:var(--v)}.chip.ok{background:var(--c)}
+.btn{border:0;border-radius:14px;padding:15px;font-size:20px;font-weight:700;color:#fff;background:var(--v);width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:10px}
+.b{border:3px solid transparent;border-radius:16px;padding:10px 2px;font-size:15px;font-weight:700;background:var(--c);color:#1b5e20}
+.b span{display:block;font-size:30px}.b.sel{border-color:var(--v);background:#c8e6c9}
+.nav{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.nav button{border:0;background:var(--c);color:#1b5e20;border-radius:12px;font-size:20px;font-weight:800;padding:10px 14px}
+.nav div{flex:1;text-align:center;font-weight:700;font-size:16px}
+.dia{border:2px solid #e0e0e0;border-radius:14px;padding:8px 10px;margin-bottom:8px;background:#fafafa}
+.dia.hoy{border-color:var(--v);background:#f1f8e9}.dia.fut{opacity:.65}
+.dia h3{margin:0 0 4px;font-size:17px;color:var(--v);display:flex;justify-content:space-between}
+.dia h3 em{font-style:normal;font-size:13px;background:var(--v);color:#fff;border-radius:10px;padding:2px 8px}
+.vacio{color:#888;font-size:15px}
+.ev{display:flex;gap:9px;padding:6px 0;border-top:1px solid #eee;font-size:16px}.ev .e{font-size:24px}.ev small{font-size:13px}
+.tarea,.zona{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee}
+.tarea .e,.zona .e{font-size:30px}.tarea .t{flex:1;font-size:17px;font-weight:600}
+.tb{border:0;border-radius:12px;padding:11px 12px;font-size:16px;font-weight:700;color:#fff;background:#e65100;min-width:96px}
+.tb.ok{background:#bdbdbd}.tb.hecho{background:var(--v)}
+.barra{height:16px;background:#ddd;border-radius:9px;overflow:hidden;margin:8px 0}
+.barra i{display:block;height:100%;background:var(--v)}.barra.bajo i{background:#e65100}
+#msg{position:fixed;bottom:calc(var(--nav) + 240px);left:14px;right:14px;background:#222;color:#fff;padding:13px;border-radius:12px;text-align:center;display:none;z-index:30}
+#nav{position:fixed;left:0;right:0;bottom:0;height:var(--nav);background:#fff;border-top:6px solid #8bc34a;display:flex;z-index:20;box-shadow:0 -2px 8px #0002}
+#nav button{flex:1;border:0;background:none;font-size:11px;font-weight:700;color:#555;padding:2px 0 0}
+#nav button span{display:block;font-size:24px;line-height:1.1}
+#nav button.on{color:var(--v);background:#f1f8e9}
+/* lluvia sobre toda la página */
+#rain{position:fixed;inset:0;pointer-events:none;z-index:12;opacity:0;transition:opacity 1.5s;background:linear-gradient(100deg,transparent 48%,#6aa6e6aa 50%,transparent 52%) 0 0/22px 60px;animation:rain .45s linear infinite}
+#rain.on{opacity:.5}@keyframes rain{to{background-position:-8px 60px}}
+/* Andrea fija en pantalla */
+#dock{position:fixed;left:0;right:0;bottom:var(--nav);height:220px;pointer-events:none;z-index:15}
+#mov{position:absolute;left:0;bottom:-6px;width:240px;height:220px;cursor:pointer;pointer-events:auto;will-change:transform;-webkit-tap-highlight-color:transparent}
+#cv{position:absolute;inset:0;width:100%;height:100%;transition:filter 1.2s}
+#fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;transition:filter 1.2s}
+#sombra{position:absolute;left:45px;right:45px;bottom:22px;height:11px;background:#0003;border-radius:50%;filter:blur(3px)}
+.hambre #cv,.hambre #fb{filter:saturate(.5) brightness(.9)}
+.noche #cv,.noche #fb{filter:brightness(.6) saturate(.7)}
+.nube{position:absolute;left:50%;bottom:100%;margin-bottom:-14px;transform:translateX(-50%);width:max-content;max-width:210px;background:#fffffff2;border:3px solid #cfd8dc;border-radius:20px;padding:7px 12px;font-weight:600;font-size:15px;line-height:1.25;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none;z-index:3;box-shadow:0 2px 8px #0002}
+.nube.on{opacity:1}
+.flota{position:absolute;font-size:28px;animation:sube 1.9s forwards;pointer-events:none;z-index:2}
+@keyframes sube{to{transform:translateY(-130px);opacity:0}}
+/* chat */
+#cb{position:fixed;right:12px;bottom:calc(var(--nav) + 12px);z-index:25;border:0;border-radius:50%;width:56px;height:56px;font-size:26px;background:var(--v);color:#fff;box-shadow:0 2px 8px #0004}
+#cp{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--nav) + 230px);z-index:26;background:#fff;border-radius:18px;padding:10px;box-shadow:0 2px 12px #0004}
+#cp.on{display:block}#cl{max-height:130px;overflow:auto;margin-bottom:8px;font-size:17px}#cl div{margin:4px 0}
+</style></head>
+<body>
+<header><img id="logo" src="logo.png" alt="" onerror="this.remove()"><h1>Huerta Escuela Esther Vásquez</h1><p id="fecha">Cargando…</p></header>
+<main>
+<section class="tab on" id="t-inicio">
+  <div id="clima" class="card clima x">⏳ Consultando el clima…</div>
+  <div class="stats" id="stats"></div>
+  <div class="card">
+    <div class="chips"><div class="chip" id="c-Mañana" onclick="turno_('Mañana')">🌅 Mañana</div><div class="chip" id="c-Tarde" onclick="turno_('Tarde')">🌇 Tarde</div></div>
+    <input class="qn" placeholder="✍️ Su nombre (opcional)">
+    <button class="btn" id="dar" onclick="alimentar()">🍽️ Ya les di comida a los gatos</button>
+    <div id="yacomio" style="text-align:center;font-weight:700;color:var(--v)"></div>
+  </div>
+  <div class="card"><h2>📅 Agenda de la semana</h2>
+    <div class="nav"><button onclick="semana(-1)">◀</button><div id="rango">…</div><button onclick="semana(1)">▶</button></div>
+    <div id="agenda">…</div>
+    <button class="b" style="width:100%;margin-top:4px" onclick="semana(0,true)">📍 Volver a esta semana</button>
+  </div>
+  <div class="card"><h2>🌿 Pendientes de la huerta</h2><div id="tareas">…</div></div>
+</section>
+<section class="tab" id="t-anotar">
+  <div class="card"><h2>✍️ ¿Qué quieres anotar?</h2>
+    <div class="grid" id="tipos"></div>
+    <div id="form" style="display:none">
+      <div id="ftit" style="font-weight:800;font-size:20px;margin-bottom:6px"></div>
+      <textarea id="pd"></textarea><select id="pz"></select><input id="pk" type="number" inputmode="decimal" step="0.1">
+      <input class="qn" placeholder="✍️ Su nombre (opcional)">
+      <button class="btn" onclick="guardar()">✅ Guardar en la agenda</button>
+    </div>
+    <div id="guia" style="color:#666;font-size:16px">👆 Toca una opción. La fecha y la hora se guardan solas.</div>
+  </div>
+  <div class="card"><h2>🕒 Anotado hoy</h2><div id="hoyev">…</div></div>
+</section>
+<section class="tab" id="t-huerta">
+  <div class="card"><h2>🌱 Siembras recientes</h2><div id="siembras">…</div></div>
+  <div class="card"><h2>🗺️ Zonas de la huerta</h2><div id="zonas">…</div></div>
+</section>
+<section class="tab" id="t-ropero">
+  <div class="card"><h2>👗 Ropero circular</h2>
+    <div style="color:#666;font-size:16px;margin-bottom:8px">Ofrece ropa que ya no usas o llévate lo que necesites ♻️</div>
+    <button class="btn" onclick="$('rf').style.display='block'">➕ Ofrecer una prenda</button>
+    <div id="rf" style="display:none;margin-top:10px">
+      <input id="rp" placeholder="👕 Prenda (ej. chaqueta de jean)"><input id="rt" placeholder="📏 Talla (ej. M, 8, 38)">
+      <textarea id="rd" placeholder="Estado, color, detalles…"></textarea>
+      <input class="qn" placeholder="✍️ Tu nombre"><input id="rc" placeholder="📱 Tu WhatsApp (solo lo ve la huerta)">
+      <button class="btn" onclick="ofrecer()">✅ Publicar</button>
+    </div>
+  </div>
+  <input id="rq" placeholder="📱 Tu WhatsApp, para pedir una prenda">
+  <div id="rlist"></div>
+</section>
+<section class="tab" id="t-apoyar">
+  <div class="card" id="inv"></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <button class="b" onclick="goTipo('donacion')"><span>🎁</span>Llegó comida donada</button>
+    <button class="b" onclick="goTipo('reserva')"><span>⚠️</span>Se va a acabar</button>
+  </div>
+  <div class="card"><h2>💚 Donar a la huerta</h2><div id="don"></div></div>
+</section>
+</main>
+
+<div id="rain"></div>
+<div id="dock"><div id="mov"><div class="nube" id="nube"></div><div id="sombra"></div><div id="fb">🐱</div><canvas id="cv"></canvas></div></div>
+<button id="cb" onclick="$('cp').classList.toggle('on')">💬</button>
+<div id="cp"><div id="cl"><div>🐱 Cuéntame qué hiciste: “fumigué las lechugas”, “sembré cilantro”… o pregúntame “¿ya comieron?”</div></div>
+  <div style="display:flex;gap:6px"><input id="ci" style="margin:0" placeholder="Escribe aquí…" onkeydown="if(event.key==='Enter')enviarChat()"><button class="btn" style="width:70px" onclick="enviarChat()">➤</button></div></div>
+<nav id="nav">
+  <button class="on" onclick="tab('inicio')"><span>🏠</span>Inicio</button>
+  <button onclick="tab('anotar')"><span>✍️</span>Anotar</button>
+  <button onclick="tab('huerta')"><span>🌱</span>Huerta</button>
+  <button onclick="tab('ropero')"><span>👗</span>Ropero</button>
+  <button onclick="tab('apoyar')"><span>💚</span>Apoyar</button>
+</nav>
+<div id="msg"></div>
+
+<script>
+/* ===== AJUSTE 1: pega aquí la URL de tu app de Apps Script (termina en /exec) ===== */
+const API='PEGA_AQUI_LA_URL_DE_TU_APP/exec';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(fn,a)=>fetch(API+'?fn='+fn+'&a='+encodeURIComponent(JSON.stringify(a||[]))).then(r=>r.json()).then(j=>{if(!j.ok)throw j.e;return j.d});
+const gato=(n,a)=>{try{window.Gato&&Gato.ev(n,a)}catch(e){}};
+const EM={comida:'🍽️',donacion:'🎁',reserva:'⚠️',lluvia:'🌧️',nota:'📝',tarea:'✅',siembra:'🌱',cosecha:'🧺',abono:'🪱',poda:'✂️',riego:'🚿',plaga:'🐛',visita:'👥',ropero:'👗',fumigacion:'🧴'};
+const TIPOS=[['siembra','🌱','Sembré','¿Qué sembraste y dónde? (ej. lechuga, era 2)',1],['cosecha','🧺','Cosecha','¿Qué cosechaste?',1],['riego','🚿','Riego','¿Qué regaste? (opcional)',0],
+ ['abono','🪱','Abono','¿Qué abono o compost echaste?',0],['poda','✂️','Poda','¿Qué podaste?',0],['fumigacion','🧴','Fumigué','¿Qué fumigaste y con qué?',1],
+ ['plaga','🐛','Plaga o problema','¿Qué viste? (hojas amarillas, hormigas…)',1],['visita','👥','Visitantes','¿Quiénes vinieron? ¿cuántos?',0],['lluvia','🌧️','Llueve','Detalle (opcional)',0],
+ ['nota','📝','Nota o idea','Escribe lo que quieras recordar…',1],['donacion','🎁','Comida donada','¿Quién la donó? (opcional)',0],['reserva','⚠️','Se acaba comida','¿Cuánto queda? (opcional)',0]];
+let D=null,T=null,CL=null,tipoSel=null,OFF=0,S=null,R=[],ini=false;
+const quienes=document.querySelectorAll('.qn');
+try{const q=localStorage.getItem('q')||'';quienes.forEach(i=>i.value=q)}catch(e){}
+quienes.forEach(i=>i.oninput=()=>{quienes.forEach(o=>{if(o!==i)o.value=i.value});try{localStorage.setItem('q',i.value)}catch(e){}});
+const quien=()=>quienes[0].value.trim()||'Alguien';
+const aviso=t=>{const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',2800)};
+const turno_=t=>{T=t;pintar()};
+const noche=()=>D&&(D.hora>=21||D.hora<5);
+const llueve=c=>c&&(c.nivel==='naranja'||c.nivel==='rojo');
+function tab(n){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+n));
+  document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('on',['inicio','anotar','huerta','ropero','apoyar'][i]===n));window.scrollTo(0,0)}
+function goTipo(t){tab('anotar');elegir_(t)}
+
+/* ---- estado que lee Andrea + efectos de la página ---- */
+function est(){window.EST={hambre:!!(D&&D.pide&&!noche()),noche:!!noche(),lluvia:!!llueve(CL)};
+  $('rain').className=EST.lluvia?'on':'';$('dock').className=(EST.hambre?'hambre ':'')+(EST.noche?'noche':'')}
+function flota(lista,n){const d=$('dock'),x=(window.Gato?Gato.x:20)+40;for(let k=0;k<n;k++){const s=document.createElement('span');s.className='flota';s.textContent=lista[k%lista.length];
+  s.style.left=(x+Math.random()*140)+'px';s.style.bottom=(60+Math.random()*60)+'px';s.style.animationDelay=(k*.1)+'s';d.appendChild(s);setTimeout(()=>s.remove(),2400)}}
+$('mov').onclick=()=>{if(D&&D.pide&&!noche())alimentar();else gato('tocar')};
+document.addEventListener('click',e=>{if(e.target.closest('#mov,#cp,#cb,#nav,input,textarea,select'))return;gato('click',e.clientX)});
+
+/* ---- burbuja: solo lo que hace falta ---- */
+let hold=null,loop=null;
+function decir(t,imp){if(!imp)return;const n=$('nube');clearTimeout(hold);n.textContent=t;n.classList.add('on');hold=setTimeout(()=>n.classList.remove('on'),6000)}
+function mensajes(){if(!D||noche())return[];const m=[];
+  if(D.pide)m.push('🍽️ ¡Tengo hambre! ¿Ya me dieron de comer?');
+  const p=D.tareas.filter(t=>t.estado==='toca');if(p.length)m.push(p[0].e+' Hoy toca: '+p[0].n+(p.length>1?' (+'+(p.length-1)+' más)':''));
+  if(llueve(CL))m.push(CL.nivel==='rojo'?'⛈️ Lluvia fuerte: aléjense de la quebrada':'🌧️ Va a llover: guarden las herramientas');
+  if(D.inv.bajo)m.push('🧺 Se acaba la comida de los gatos');return m}
+function charla(){const m=mensajes();if(m.length)decir(m[Math.floor(Math.random()*m.length)],1);clearTimeout(loop);loop=setTimeout(charla,120000)}
+
+/* ---- pintar ---- */
+const evHtml=e=>`<div class="ev"><div class="e">${EM[e.t]||'📌'}</div><div>${esc(e.d)}<small>${esc(e.q)} · ${esc(e.h)}${e.z?' · '+esc(e.z):''}</small></div></div>`;
+function pintar(){
+  if(!D)return;if(!T)T=D.turno;$('fecha').textContent=D.fecha;
+  ['Mañana','Tarde'].forEach(t=>{const c=$('c-'+t),f=D.comida[t];c.className='chip'+(t===T?' sel':'')+(f?' ok':'');c.textContent=(t==='Mañana'?'🌅 Mañana ':'🌇 Tarde ')+(f?'✅':'⏳')});
+  const f=D.comida[T],n=(D.comida['Mañana']?1:0)+(D.comida['Tarde']?1:0);
+  $('dar').style.display=f?'none':'block';$('yacomio').textContent=f?`✅ Ya comieron (${f.por}, ${f.hora})`:'';
+  $('stats').innerHTML=`<span>${noche()?'😴 Andrea duerme':D.pide?'😿 Andrea con hambre':'😻 Andrea feliz'}</span><span>🍽️ ${n}/2 hoy</span><span>🔥 Racha: ${D.racha}</span><span>🧺 ${D.inv.kg} kg</span>`;
+  $('tareas').innerHTML=D.tareas.map((t,i)=>`<div class="tarea"><div class="e">${t.e}</div><div class="t">${esc(t.n)}<small>${esc(t.z)} · cada ${t.cada} día${t.cada>1?'s':''}</small></div>`+
+    (t.estado==='hecho'?'<button class="tb hecho">✅ Hecho hoy</button>':t.estado==='toca'?`<button class="tb" onclick="tarea(${i})">⏰ Toca hoy<br>Marcar</button>`:`<button class="tb ok" onclick="tarea(${i})">En ${t.falta} d<br>Marcar</button>`)+'</div>').join('')||'Agrega tareas en la pestaña “Tareas” de tu hoja.';
+  if(OFF===0)S=D.semana;pintarSemana();
+  const hoy=D.semana.dias.filter(x=>x.hoy)[0];
+  $('hoyev').innerHTML=hoy&&hoy.ev.length?hoy.ev.slice().reverse().map(evHtml).join(''):'<div class="vacio">Todavía no hay anotaciones hoy.</div>';
+  $('siembras').innerHTML=D.siembras.length?D.siembras.map(s=>`<div class="zona"><div class="e">🌱</div><div>${esc(s.d)}<small>${esc(s.z||'')} · ${esc(s.f)} · ${esc(s.q)}</small></div></div>`).join(''):'Aún no hay siembras. Anótalas en ✍️ <b>Anotar → Sembré</b>.';
+  $('zonas').innerHTML=D.zonas.map(z=>`<div class="zona"><div class="e">${esc(z.e)}</div><div><b>${esc(z.n)}</b><small>${esc(z.q||'')}</small></div></div>`).join('');
+  const i=D.inv;
+  $('inv').innerHTML=`<h2>🧺 Reserva de comida</h2><b style="font-size:26px">${i.kg} kg</b> · alcanza ~${i.dias} días<div class="barra ${i.bajo?'bajo':''}"><i style="width:${Math.min(100,i.kg/6*100)}%"></i></div>`+(i.bajo?'<b style="color:#e65100">⚠️ Se está acabando. ¡Ayúdanos con comida!</b>':'<span style="color:#2e7d32">👍 Reserva bien por ahora</span>');
+  $('don').innerHTML=D.cuenta&&D.cuenta!=='POR DEFINIR'?`Cuenta: <b>${esc(D.cuenta)}</b><br>${esc(D.titular||'')}<br><br><button class="btn" onclick="copiar()">📋 Copiar cuenta</button>`:'Muy pronto aquí estará la cuenta para donar 💚<br>También puedes traer comida para los gatos 🐱';
+  $('pz').innerHTML='<option value="">📍 Zona (opcional)</option>'+D.zonas.map(z=>`<option>${esc(z.n)}</option>`).join('');
+  est();if(!ini){ini=true;charla()}
+}
+function pintarSemana(){if(!S)return;const d=S.dias;
+  $('rango').textContent=(OFF===0?'Esta semana':OFF===-1?'Semana pasada':OFF<0?'Hace '+(-OFF)+' semanas':'Próxima semana')+' · '+d[0].n.split(' ').slice(1).join(' ')+' al '+d[6].n.split(' ').slice(1).join(' ');
+  $('agenda').innerHTML=d.map(x=>`<div class="dia${x.hoy?' hoy':''}${x.futuro?' fut':''}"><h3><span>${esc(x.n)}</span>${x.hoy?'<em>HOY</em>':x.ev.length?`<em style="background:#9e9e9e">${x.ev.length}</em>`:''}</h3>`+
+    (x.ev.length?x.ev.map(evHtml).join(''):`<div class="vacio">${x.futuro?'Aún no llega este día':'Sin registros'}</div>`)+'</div>').join('')}
+function semana(o,reset){OFF=reset?0:Math.min(4,OFF+o);if(OFF===0&&D){S=D.semana;pintarSemana();return}api('getSemana',[OFF]).then(r=>{S=r;pintarSemana()})}
+const copiar=()=>{try{navigator.clipboard.writeText(D.cuenta);aviso('📋 Cuenta copiada')}catch(e){aviso(D.cuenta)}};
+
+/* ---- acciones ---- */
+function alimentar(){
+  if(!D)return;if(D.comida[T]){gato('tocar');return}
+  if(D.hora<5){aviso('😴 Andrea duerme, vuelve en la mañana');return}
+  flota(['💚','🐟','🍗'],6);
+  api('agregar',['comida','',quien(),T,0,'']).then(r=>{D=r;pintar();semana(0,true);gato('comer')}).catch(()=>aviso('⚠️ Error, intenta de nuevo'))}
+function enviar(tipo,det,kg,zona,ok){api('agregar',[tipo,det,quien(),T,kg||'',zona||'']).then(r=>{D=r;pintar();semana(0,true);aviso('✅ Anotado, ¡gracias!');if(ok)ok();gato('registro',tipo)}).catch(()=>aviso('⚠️ Error, intenta de nuevo'))}
+function tarea(i){const t=D.tareas[i];enviar('tarea',t.n,'',t.z)}
+$('tipos').innerHTML=TIPOS.map(t=>`<button class="b" id="tp-${t[0]}" onclick="elegir_('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+function elegir_(t){tipoSel=t;const x=TIPOS.filter(a=>a[0]===t)[0];TIPOS.forEach(a=>$('tp-'+a[0]).classList.toggle('sel',a[0]===t));
+  $('form').style.display='block';$('guia').style.display='none';$('ftit').textContent=x[1]+' '+x[2];$('pd').placeholder=x[3];$('pd').value='';$('pk').value='';
+  $('pd').style.display=t==='lluvia'?'none':'block';$('pk').style.display=['donacion','siembra','cosecha','abono'].includes(t)?'block':'none';
+  $('pk').placeholder=t==='donacion'?'¿Cuántos kilos? (ej. 2)':'Cantidad (opcional)';$('pz').style.display=(t==='donacion'||t==='reserva')?'none':'block'}
+function guardar(){const x=TIPOS.filter(a=>a[0]===tipoSel)[0];if(!x)return;const k=parseFloat($('pk').value),d=$('pd').value.trim();
+  if(tipoSel==='donacion'&&!(k>0)){aviso('Escribe los kilos');return}if(x[4]&&!d){aviso('Escribe un detalle');return}
+  enviar(tipoSel,d,isNaN(k)?'':k,$('pz').value,()=>{$('pd').value='';$('pk').value=''})}
+
+/* ---- ropero ---- */
+function ropero(){api('getRopero').then(r=>{R=r;pintarR()}).catch(()=>{})}
+function pintarR(){$('rlist').innerHTML=R.length?R.map(x=>`<div class="card"><b>👗 ${esc(x.p)}</b>${x.t?' · talla '+esc(x.t):''}<div style="color:#555;font-size:16px">${esc(x.d)}</div><small>Ofrece: ${esc(x.q)}</small><br>`+(x.e==='Reservada'?'<button class="tb ok" disabled>⏳ Reservada</button>':`<button class="tb" style="background:var(--v)" onclick="quiero('${x.id}')">🙋 La quiero</button>`)+'</div>').join(''):'<div class="card vacio">Aún no hay prendas. ¡Sé la primera persona en ofrecer una! 💚</div>'}
+function ofrecer(){const p=$('rp').value.trim();if(!p){aviso('Escribe la prenda');return}
+  api('ofrecerPrenda',[p,$('rt').value,$('rd').value,quien(),$('rc').value]).then(r=>{R=r;pintarR();['rp','rt','rd','rc'].forEach(i=>$(i).value='');$('rf').style.display='none';aviso('✅ Publicada, ¡gracias!');cargar();gato('registro','ropero')}).catch(()=>aviso('⚠️ Error'))}
+function quiero(id){const c=$('rq').value.trim();if(!c){aviso('Escribe tu WhatsApp arriba');return}
+  api('reservarPrenda',[id,quien(),c]).then(r=>{R=r;pintarR();aviso('🙌 ¡Reservada! La huerta te contactará');cargar()}).catch(()=>aviso('⚠️ Error'))}
+
+/* ---- chat con Andrea ---- */
+function enviarChat(){const i=$('ci'),t=i.value.trim();if(!t)return;i.value='';
+  $('cl').innerHTML+=`<div style="text-align:right">🧑 ${esc(t)}</div>`;$('cl').scrollTop=1e5;
+  api('chatAndrea',[t,quien()]).then(r=>{D=r.d;pintar();semana(0,true);$('cl').innerHTML+=`<div>🐱 ${esc(r.r)}</div>`;$('cl').scrollTop=1e5;gato('registro',r.r.toLowerCase())}).catch(()=>aviso('⚠️ Error, intenta de nuevo'))}
+
+/* ---- clima ---- */
+const NOM={verde:'🟢 Despejado',amarillo:'🟡 Posible lluvia',naranja:'🟠 Lluvia cerca',rojo:'🔴 Lluvia fuerte',x:'📡 Sin datos'};
+function clima(){api('getClima',[false]).then(c=>{const antes=llueve(CL);CL=c;$('clima').className='card clima '+c.nivel;
+  $('clima').innerHTML=`<div style="font-size:22px">${NOM[c.nivel]}${c.temp!=null?' · '+Math.round(c.temp)+'°C':''}</div>${esc(c.msg)}`+(c.nivel!=='x'?`<small>Ahora: ${c.ahora} mm · Próxima hora: ${c.h1} mm · Probabilidad: ${c.prob}% · Hoy: ${c.hoy} mm<br>Actualizado ${c.hora} · Quebrada La Rosa cerca ⚠️</small>`:'')+`<small><a href="${c.radar}" target="_blank">🛰️ Ver radar del SIATA</a></small>`;
+  est();if(llueve(c)&&!antes)gato('lluvia')}).catch(()=>{})}
+function cargar(){api('getTodo').then(r=>{const antes=D&&D.pide;D=r;pintar();if(antes&&!D.pide)gato('comer');if(OFF)semana(0)}).catch(()=>{$('fecha').textContent='Sin conexión con la hoja'})}
+cargar();clima();ropero();setInterval(cargar,60000);setInterval(clima,300000);
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+/* ===== AJUSTES DE ANDREA ===== */
+const MODEL='./Andreamodelandreagato-compressed.glb'; // nombre de tu archivo .glb
+const DIR=1;            // 1 = la cabeza del modelo apunta a +X; -1 = a -X (si camina "de reversa", cámbialo)
+const LEG_TOP=-0.05, LEG_SPAN=0.5, STRIDE=0.2, LIFT=0.06; // patas al caminar
+const SPEED=90, PAD=10, W=240, H=220, HALF=0.95;
+
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mov=document.getElementById('mov');
+const Rn=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true,alpha:true});
+Rn.setPixelRatio(Math.min(devicePixelRatio,2));Rn.setSize(W,H,false);Rn.toneMapping=THREE.ACESFilmicToneMapping;Rn.toneMappingExposure=1.6;
+const sc=new THREE.Scene();sc.environment=new THREE.PMREMGenerator(Rn).fromScene(new RoomEnvironment(),.04).texture;
+const l1=new THREE.DirectionalLight(0xfff0dd,2.2);l1.position.set(2,4,3);sc.add(l1);
+const l2=new THREE.DirectionalLight(0x9fb4ff,1.4);l2.position.set(-3,2,-2);sc.add(l2);
+const cam=new THREE.PerspectiveCamera(32,W/H,.1,30);cam.position.set(0,.9,4);cam.lookAt(0,.9,0);
+
+const bowl=new THREE.Group();
+const bb=new THREE.Mesh(new THREE.CylinderGeometry(.2,.14,.11,24),new THREE.MeshStandardMaterial({color:0xe0556b,roughness:.4}));bb.position.y=.055;bowl.add(bb);
+const km=new THREE.MeshStandardMaterial({color:0xb06a2b,roughness:.8});
+for(let i=0;i<14;i++){const k=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),km),r=Math.sqrt(Math.random())*.15,a=Math.random()*6.28;k.position.set(Math.cos(a)*r,.115+Math.random()*.02,Math.sin(a)*r);bowl.add(k)}
+bowl.scale.setScalar(.001);sc.add(bowl);
+
+const cat=new THREE.Group();sc.add(cat);
+const U={uDir:{value:DIR},uHead:{value:0},uCurl:{value:0},uWag:{value:0},uTail:{value:0},uSway:{value:0},uPhase:{value:0},uWalk:{value:0},uWalkAmp:{value:0}};
+function def(m){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+ s.vertexShader='uniform float uDir,uHead,uCurl,uWag,uTail,uSway,uPhase,uWalk,uWalkAmp;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+ vec3 transformed=position;float xx=transformed.x*uDir,yy=transformed.y,zz=transformed.z;
+ float t=clamp(xx/${HALF.toFixed(3)},-1.0,1.0);
+ float depth=clamp((${LEG_TOP.toFixed(3)}-yy)/${LEG_SPAN.toFixed(3)},0.0,1.0);
+ float fb=smoothstep(-0.15,0.15,xx),lr=smoothstep(-0.07,0.07,zz);
+ float sA=sin(uWalk),sB=sin(uWalk+3.14159),cA=cos(uWalk),cB=cos(uWalk+3.14159);
+ float legS=mix(mix(sA,sB,lr),mix(sB,sA,lr),fb),legC=mix(mix(cA,cB,lr),mix(cB,cA,lr),fb);
+ xx+=uWalkAmp*${STRIDE.toFixed(3)}*depth*legS;yy+=uWalkAmp*${LIFT.toFixed(3)}*depth*max(0.0,legC);
+ float wHead=smoothstep(0.15,0.75,t),wTail=1.0-smoothstep(-0.85,-0.2,t);
+ float ha=-uHead*wHead;vec2 q=vec2(xx,yy)-vec2(0.45,0.15);
+ q=vec2(cos(ha)*q.x-sin(ha)*q.y,sin(ha)*q.x+cos(ha)*q.y)+vec2(0.45,0.15);xx=q.x;yy=q.y;
+ float ca=-uCurl*1.9*clamp(xx/${HALF.toFixed(3)},-1.0,1.0);vec2 r=vec2(xx,yy-0.6);
+ r=vec2(cos(ca)*r.x-sin(ca)*r.y,sin(ca)*r.x+cos(ca)*r.y);xx=r.x;yy=r.y+0.6;
+ zz+=uWag*wTail*sin(uPhase+xx*5.0);yy+=uTail*wTail*0.45;zz+=uSway*t*t*0.35;
+ transformed=vec3(xx*uDir,yy,zz);`)};m.needsUpdate=true}
+const dr=new DRACOLoader();dr.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+new GLTFLoader().setDRACOLoader(dr).load(MODEL,g=>{g.scene.traverse(o=>{if(o.isMesh){def(o.material);o.material.roughness=.65;o.frustumCulled=false}});cat.add(g.scene);document.getElementById('fb').style.display='none'},undefined,e=>console.error('No cargó el modelo',e));
+
+/* ---- movimientos ---- */
+const A={
+ jump:{dur:1.5,fn(t,u,p){const c=ss(0,.25,u)*(1-ss(.25,.32,u));p.sy-=.22*c;p.sx+=.08*c;p.sz+=.08*c;const v=cl((u-.3)/.4);
+  if(u>.3&&u<.7){p.y+=4*v*(1-v)*.7;p.sy+=.1*Math.sin(v*Math.PI);p.rz+=DIR*.3*(1-2*v);p.tail+=.5}const l=ss(.7,.76,u)*(1-ss(.76,.95,u));p.sy-=.2*l;p.sx+=.08*l}},
+ lick:{dur:3.6,fn(t,u,p){const e=ss(0,.15,u)*(1-ss(.85,1,u));p.curl+=.4*e;p.head+=(.75+Math.sin(t*9)*.12)*e;p.rx+=.12*e;p.wag=.05}},
+ eat:{dur:3.6,bowl:1,fn(t,u,p){const e=ss(0,.15,u)*(1-ss(.85,1,u));p.head+=(.7+.18*Math.abs(Math.sin(t*5.5)))*e;p.wag=.14;p.tail+=.3*e}},
+ stretch:{dur:3.2,fn(t,u,p){const e=ss(0,.25,u)*(1-ss(.75,1,u));p.head+=.8*e;p.curl-=.35*e;p.sx+=.1*e;p.sy-=.08*e;p.rz-=DIR*.2*e;p.tail+=.8*e}},
+ shake:{dur:1.5,fn(t,u,p){const d=1-u,k=ss(0,.08,u);p.ry+=Math.sin(t*38)*.28*d*k;p.sway+=Math.sin(t*38+1)*.3*d*k}},
+ purr:{dur:2.6,fn(t,u,p){const e=ss(0,.15,u)*(1-ss(.85,1,u));p.sy+=.007*Math.sin(t*50)*e;p.head+=.1*e;p.curl+=.12*e;p.wag=.04}},
+ sit:{dur:2.5,fn(t,u,p){const e=ss(0,.2,u)*(1-ss(.8,1,u));p.curl+=.1*e;p.head+=.1*Math.sin(t*1.5)*e;p.sy-=.03*e}},
+ sad:{dur:3.2,fn(t,u,p){const e=ss(0,.2,u)*(1-ss(.8,1,u));p.head+=.55*e;p.curl+=.15*e;p.sy-=.05*e;p.tail-=.3*e;p.wag=0;p.sway+=.05*Math.sin(t*2)*e}},
+ pounce:{dur:1.8,fn(t,u,p){const w=ss(0,.15,u)*(1-ss(.5,.6,u));p.sway+=.35*Math.sin(t*16)*w;p.wag=.25*w;const c=ss(.05,.25,u)*(1-ss(.55,.62,u));
+  p.sy-=.25*c;p.sx+=.1*c;p.sz+=.1*c;const v=cl((u-.6)/.25);if(u>.6&&u<.85){p.y+=4*v*(1-v)*.5;p.sx+=.1*Math.sin(v*3.14)}}},
+ twirl:{dur:1.6,reset:1,fn(t,u,p){p.ry+=Math.PI*2*ss(.05,.7,u);p.tail+=.6}},
+ sleep:{dur:14,fn(t,u,p){const e=ss(0,.1,u)*(1-ss(.9,1,u));p.curl+=.5*e;p.head+=.75*e;p.sy-=.12*e;p.sy+=.03*e*Math.sin(t*1.3);p.wag=0}}
+};
+const K=['y','rx','ry','rz','sx','sy','sz','head','curl','wag','tail','sway','walk'];
+const rest=()=>({y:0,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1,head:0,curl:0,wag:.08,tail:.15,sway:0,walk:0});
+const cur=rest();
+let X=40,tx=null,arr=null,face=1,ryC=0,act=null,aT=0,wp=0,tm=0,bw=0,tok=0,busy=false;
+const maxX=()=>Math.max(PAD,innerWidth-W-PAD);
+function stop(){if(arr){const f=arr;arr=null;tx=null;f()}if(act){const r=act.res;act=null;r()}}
+const ir=(x,cb)=>{stop();tx=cl(x-W/2,PAD,maxX());arr=cb||null};
+const play=n=>new Promise(res=>{stop();act=Object.assign({},A[n],{res});aT=0});
+const P=n=>()=>play(n),toX=x=>()=>new Promise(r=>ir(x,r));
+async function run(steps){const t=++tok;busy=true;for(const s of steps){if(t!==tok)return;await s()}if(t===tok)busy=false}
+const fl=(l,n)=>window.flota&&flota(l,n);
+
+const clock=new THREE.Clock();
+function frame(){
+  const dt=Math.min(clock.getDelta(),.05);tm+=dt;const E=window.EST||{},p=rest();let wb=0;
+  p.sy+=Math.sin(tm*1.8)*.012;p.tail+=Math.sin(tm*.7)*.1;
+  if(tx!=null){const d=tx-X;
+    if(Math.abs(d)<3){X=tx;tx=null;const f=arr;arr=null;if(f)f()}
+    else{face=Math.sign(d);X+=face*SPEED*(E.hambre?.6:1)*dt;p.walk=1;p.y+=.015*Math.abs(Math.sin(wp*2));p.sway+=.06*Math.sin(wp);p.tail+=.4;p.wag=.12}}
+  else if(act){aT+=dt;const u=aT/act.dur;act.fn(aT,cl(u),p);wb=act.bowl?1:0;
+    if(u>=1){const a=act;act=null;if(a.reset)cur.ry=0;a.res()}}
+  else{if(E.hambre){p.head+=.25;p.tail-=.2;p.curl+=.08}if(E.lluvia){p.curl+=.15;p.sy-=.04}}
+  const k=1-Math.exp(-14*dt);K.forEach(a=>cur[a]+=(p[a]-cur[a])*k);
+  wp+=dt*9*Math.max(0,cur.walk);bw+=(wb-bw)*(1-Math.exp(-6*dt));
+  const tr=face>0?(DIR>0?0:Math.PI):(DIR>0?Math.PI:0);ryC+=(tr-ryC)*(1-Math.exp(-9*dt));
+  const ext=Math.abs(Math.cos(cur.rx))*.59*cur.sy+Math.abs(Math.sin(cur.rx))*.46*cur.sz;
+  cat.position.y=lerp(ext,.42,cl(cur.curl))+cur.y;cat.rotation.set(cur.rx,ryC+cur.ry,cur.rz,'YXZ');cat.scale.set(cur.sx,cur.sy,cur.sz);
+  U.uHead.value=cur.head;U.uCurl.value=cur.curl;U.uWag.value=cur.wag;U.uTail.value=cur.tail;U.uSway.value=cur.sway;U.uWalk.value=wp;U.uWalkAmp.value=cur.walk;U.uPhase.value=tm*3;
+  bowl.position.x=face*.98;bowl.scale.setScalar(Math.max(.001,bw));
+  mov.style.transform=`translate(${X}px,0)`;
+  Rn.render(sc,cam);requestAnimationFrame(frame)}
+frame();
+addEventListener('resize',()=>{if(X>maxX())X=maxX()});
+
+/* ---- vida propia: decide según lo que pasa en la página ---- */
+async function vida(){for(;;){await wait(rnd(1200,3500));if(busy)continue;const E=window.EST||{},r=Math.random();
+  if(E.noche){fl(['💤'],2);await play('sleep');continue}
+  if(E.hambre){if(r<.5){fl(['🍽️'],1);await play('sad')}else await new Promise(res=>ir(rnd(PAD,maxX())+W/2,res));continue}
+  if(E.lluvia){await play(r<.5?'shake':'sit');continue}
+  if(r<.4)await new Promise(res=>ir(rnd(PAD,maxX())+W/2,res));else if(r<.5)await play('jump');else if(r<.62)await play('lick');
+  else if(r<.74)await play('stretch');else if(r<.84)await play('purr');else await play('sit')}}
+vida();
+
+/* ---- reacciones a la página ---- */
+const REG=[['gracias',['eat','jump'],'💚'],['fumig',['shake'],'🤧'],['siembra',['jump'],'🌱'],['cosecha',['jump'],'🧺'],['ropero',['twirl'],'👗'],['donac',['jump'],'🎁']];
+window.Gato={get x(){return X},
+ ev(n,a){
+  if(n==='comer'){fl(['💚','🐟'],5);run([P('eat'),P('jump'),async()=>fl(['💚','✨'],6)])}
+  else if(n==='tocar'){fl(['💚'],4);run([P('purr')])}
+  else if(n==='click')run([toX(a),P('pounce')]);
+  else if(n==='lluvia'){fl(['🌧️'],3);run([P('shake')])}
+  else if(n==='registro'){const m=REG.find(r=>String(a).includes(r[0]))||[0,['purr'],'✨'];fl([m[2]],4);run(m[1].map(P))}}};
+</script>
+</body></html>
