@@ -1,13 +1,32 @@
 /** HUERTA ESCUELA ESTHER VÁSQUEZ - v3: Tamagochi Andrea + agenda semanal + registros de huerta */
 const TZ = 'America/Bogota';
-const ss_ = () => SpreadsheetApp.getActiveSpreadsheet();
+const HOJA_ID_ = '1UEx_2AB13FUs7jGEQ2iFOraYz-_K__4FIHbvN82mJO8';
+const ss_ = () => SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(HOJA_ID_);
 const fmt_ = (f, d) => Utilities.formatDate(d || new Date(), TZ, f);
 function include_(n) { return HtmlService.createHtmlOutputFromFile(n).getContent(); }
 
 function doGet() {
-  return HtmlService.createTemplateFromFile('Index').evaluate()
-    .setTitle('Huerta Esther Vásquez')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  try {
+    return HtmlService.createTemplateFromFile('Index').evaluate()
+      .setTitle('Huerta Esther Vásquez')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  } catch (e) {
+    return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;font-size:20px">🌱 Agenda de la huerta: abre <a href="https://huertaesthervasquez.github.io/cheev/">huertaesthervasquez.github.io/cheev</a></p>');
+  }
+}
+
+/** API para la página que vive en GitHub: recibe {fn, args} y responde {ok, data} o {ok:false, error}. */
+const API_ = { getTodo: getTodo, getClima: getClima, getSemana: getSemana, getRopero: getRopero, agregar: agregar,
+  agregarHora: agregarHora, borrarEntrada: borrarEntrada, ponerColor: ponerColor, crearActividad: crearActividad,
+  editarActividad: editarActividad, borrarActividad: borrarActividad, guardarPrenda: guardarPrenda, estadoPrenda: estadoPrenda };
+function doPost(e) {
+  let out;
+  try {
+    const req = JSON.parse(e.postData.contents);
+    if (!Object.prototype.hasOwnProperty.call(API_, req.fn)) throw new Error('Función no permitida');
+    out = { ok: true, data: API_[req.fn].apply(null, req.args || []) };
+  } catch (err) { out = { ok: false, error: String((err && err.message) || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /** Ejecutar UNA vez (y otra vez al actualizar): crea pestañas y la revisión cada 15 min. */

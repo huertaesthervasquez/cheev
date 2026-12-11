@@ -1,21 +1,22 @@
 # 🌱 Huerta Escuela Esther Vásquez — Agenda web
 
-Copia de respaldo del código de la agenda de la huerta (Google Apps Script + hoja de cálculo).
+## 👉 [**ABRIR LA AGENDA DE LA HUERTA**](https://huertaesthervasquez.github.io/cheev/)
 
-## Archivos (todos en esta misma carpeta)
+📱 Funciona mejor desde el **celular**. Para entrar más rápido, ábrela y en el menú ⋮ del navegador elige **"Añadir a pantalla de inicio"**.
+
+---
+
+# Para quien cuida el código
+
+La página (`index.html`) vive en **GitHub Pages** y se conecta, a través de Google Apps Script (`Code.gs`), con la hoja de cálculo, Google Calendar y Google Drive de la Corporación.
+
 | Archivo | Para qué sirve |
 |---|---|
-| `Code.gs` | El "cerebro": guarda en la hoja, calendario, Drive y clima |
-| `Index.html` | La pantalla que ven las personas |
-| `Modelo.html` | El modelo 3D de Andrea (archivo grande, casi no cambia) |
-| `appsscript.json` | Permisos y zona horaria |
+| `index.html` | La página que ven las personas (pantalla completa, con Andrea) |
+| `Code.gs` | El "cerebro" en Apps Script: guarda en la hoja, calendario, Drive y clima |
 | `andrea.glb` | Modelo 3D de Andrea |
-| `logo.png` | Logo de la Corporación |
-| `build_modelo.py` | (opcional) regenera `Modelo.html` desde `andrea.glb` |
+| `appsscript.json` | Permisos y zona horaria de Apps Script |
 
-## Cómo se actualiza la página
-1. Cambia el archivo aquí en GitHub (o súbelo de nuevo con el mismo nombre).
-2. Copia su contenido en Apps Script (Extensiones → Apps Script).
-3. Implementar → Administrar implementaciones → ✏️ → Nueva versión → Implementar.
-
-> GitHub solo guarda el código. La página funciona desde Apps Script.
+## Cómo se actualiza
+- **Cambios de la pantalla:** subir de nuevo `index.html` en GitHub (Add file → Upload files). En 1–2 minutos se ve.
+- **Cambios del "cerebro":** pegar `Code.gs` en Apps Script y luego Implementar → Administrar implementaciones → ✏️ → Nueva versión → Implementar.
